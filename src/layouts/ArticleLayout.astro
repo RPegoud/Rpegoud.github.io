@@ -24,6 +24,10 @@ const { title, claim, date, updated, readingTimeLabel, canonicalUrl, headings, o
 // SPEC §5: sticky-free TOC — depth 1-3 keeps it to a useful outline without
 // drowning in every minor subsection.
 const tocHeadings = headings.filter((h) => h.depth <= 3);
+// Indent relative to the shallowest heading present, so the top level of
+// the outline sits flush with the "Contents" label.
+const tocBase = Math.min(...tocHeadings.map((h) => h.depth));
+const tocDepth = (depth: number) => depth - tocBase + 1;
 
 const dateLabel = date.toLocaleDateString('en-US', {
   year: 'numeric',
@@ -35,9 +39,15 @@ const updatedLabel = updated
   : null;
 ---
 
-<BaseLayout title={`${title} — Ryan Pégoud`} description={claim} canonicalUrl={canonicalUrl} ogImage={ogImage}>
+<BaseLayout
+  title={`${title} — Ryan Pégoud`}
+  description={claim}
+  canonicalUrl={canonicalUrl}
+  ogImage={ogImage}
+  bodyClass="reading-shell"
+>
   <SiteHeader />
-  <main class="article-grid mx-auto px-6 py-12">
+  <main id="main" class="article-grid reading article-page mx-auto px-6 py-12">
     {
       tocHeadings.length > 0 && (
         <aside class="toc-col hidden lg:block">
@@ -45,7 +55,7 @@ const updatedLabel = updated
             <p class="toc-heading">Contents</p>
             <ol>
               {tocHeadings.map((h) => (
-                <li class={`toc-depth-${h.depth}`}>
+                <li class={`toc-depth-${tocDepth(h.depth)}`}>
                   <a href={`#${h.slug}`} data-toc-link>
                     {h.text}
                   </a>
@@ -57,6 +67,7 @@ const updatedLabel = updated
       )
     }
     <div class="content-col">
+      <a class="back-link" href="/articles/">All articles</a>
       <header class="mb-10">
         <h1 class="font-display text-3xl leading-tight font-medium text-ink sm:text-4xl">
           {title}
@@ -73,7 +84,7 @@ const updatedLabel = updated
             <summary>Contents</summary>
             <ol>
               {tocHeadings.map((h) => (
-                <li class={`toc-depth-${h.depth}`}>
+                <li class={`toc-depth-${tocDepth(h.depth)}`}>
                   <a href={`#${h.slug}`} data-toc-link>
                     {h.text}
                   </a>

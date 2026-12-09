@@ -2,39 +2,19 @@
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isHome = path === '/';
+const current = (href: string) => (path.startsWith(href) ? 'page' : undefined);
 ---
 
-<header class="sticky top-0 z-50 border-b border-rule/70 bg-bg/75 backdrop-blur-md">
-  <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-6 py-4">
-    <a href="/" class="font-display text-base font-medium tracking-tight whitespace-nowrap text-ink no-underline hover:text-accent sm:text-lg">
-      Ryan Pégoud
-    </a>
-    <nav class="flex items-center gap-3 sm:gap-4">
-      <a
-        href="/"
-        class={`font-mono text-xs no-underline hover:text-ink ${isActive('/') ? 'text-accent' : 'text-ink-muted'}`}
-      >
-        About
-      </a>
-      <a
-        href="/articles"
-        class={`font-mono text-xs no-underline hover:text-ink ${isActive('/articles') ? 'text-accent' : 'text-ink-muted'}`}
-      >
-        Articles
-      </a>
-      <a
-        href="/blog"
-        class={`font-mono text-xs no-underline hover:text-ink ${isActive('/blog') ? 'text-accent' : 'text-ink-muted'}`}
-      >
-        Blog
-      </a>
-      <a
-        href="/projects"
-        class={`font-mono text-xs no-underline hover:text-ink ${isActive('/projects') ? 'text-accent' : 'text-ink-muted'}`}
-      >
-        Projects
-      </a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap bar">
+    <a class="wordmark" href="/">Ryan Pégoud</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href={isHome ? '#about' : '/#about'}>About</a>
+      <a href="/blog/" aria-current={current('/blog')}>Blog</a>
+      <a href="/articles/" aria-current={current('/articles')}>Articles</a>
+      <a href="/projects/" aria-current={current('/projects')}>Projects</a>
       <ThemeToggle />
     </nav>
   </div>

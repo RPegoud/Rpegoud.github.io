@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <!--
+    Procedural impressionist brush-stroke texture, used as an alpha MASK
+    (see .paint-canvas / .paint-wash in global.css) so its colour comes from
+    CSS variables and follows the light/dark theme.
+
+    Anisotropic fractal noise (low x frequency, high y frequency) gives
+    elongated streaks; the rotated group tilts them into diagonal strokes;
+    the discrete alpha table quantises the noise into a few flat "dabs" of
+    paint rather than a smooth cloud.
+  -->
+  <filter id="strokes" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.032" numOctaves="2" seed="11" />
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" />
+    <feComponentTransfer>
+      <feFuncA type="discrete" tableValues="0 0 0 0.22 0.5 0.8 1 1" />
+    </feComponentTransfer>
+  </filter>
+  <g transform="rotate(-28 800 600)">
+    <rect x="-700" y="-900" width="3000" height="3000" filter="url(#strokes)" />
+  </g>
+</svg>

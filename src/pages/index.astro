@@ -8,38 +8,58 @@ import SiteHeader from "../components/SiteHeader.astro";
   description="Research engineer working on inference efficiency, model compression, and GPU kernels."
 >
   <SiteHeader />
-  <main class="mx-auto max-w-2xl px-6 py-16">
-    <header>
-      <h1 class="font-display text-3xl font-medium text-ink">Ryan Pégoud</h1>
-      <p class="mt-2 font-mono text-sm text-ink-muted">
-        Research Engineer — RL, Knowledge Distillation, GPU kernels
-      </p>
-      <p class="mt-3 font-mono text-xs text-ink-muted">
-        Montpellier, France{" · "}<a
-          href="mailto:ryan.pegoud@outlook.com"
-          class="text-accent underline decoration-accent/40 hover:decoration-accent"
-          >ryan.pegoud@outlook.com</a
-        >{" · "}<a
-          href="https://github.com/RPegoud"
-          class="text-accent underline decoration-accent/40 hover:decoration-accent"
-          >GitHub</a
-        >{" · "}<a
-          href="https://www.linkedin.com/in/ryan-pegoud"
-          class="text-accent underline decoration-accent/40 hover:decoration-accent"
-          >LinkedIn</a
+  <main class="mx-auto max-w-5xl px-6 py-12 sm:py-16">
+    <header
+      class="relative grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:gap-12"
+    >
+      <div class="order-2 md:order-1">
+        <h1
+          class="font-display text-4xl leading-tight font-medium text-ink sm:text-5xl"
         >
-      </p>
-      <p class="mt-4 font-mono text-xs text-accent">
-        Open to research engineer roles in London.
-      </p>
-      <a
-        href="/cv/ryan-pegoud-cv.pdf"
-        class="mt-5 inline-block rounded border border-rule px-3 py-1.5 font-mono text-xs text-ink no-underline transition-colors hover:border-accent hover:text-accent"
-      >
-        Download CV ↓
-      </a>
+          Ryan Pégoud
+        </h1>
+        <p class="mt-3 font-display text-xl text-ink-muted italic">
+          Research Engineer — RL, Knowledge Distillation, GPU kernels
+        </p>
+        <p class="mt-4 font-mono text-xs text-ink-muted">
+          Montpellier, France{" · "}<a
+            href="mailto:ryan.pegoud@outlook.com"
+            class="text-accent underline decoration-accent/40 hover:decoration-accent"
+            >ryan.pegoud@outlook.com</a
+          >{" · "}<a
+            href="https://github.com/RPegoud"
+            class="text-accent underline decoration-accent/40 hover:decoration-accent"
+            >GitHub</a
+          >{" · "}<a
+            href="https://www.linkedin.com/in/ryan-pegoud"
+            class="text-accent underline decoration-accent/40 hover:decoration-accent"
+            >LinkedIn</a
+          >
+        </p>
+        <p class="mt-4 font-mono text-xs text-accent">
+          Open to research engineer roles in London.
+        </p>
+        <a
+          href="/cv/ryan-pegoud-cv.pdf"
+          class="mt-6 inline-block rounded-md border border-accent/40 bg-bg/60 px-4 py-2 font-mono text-xs text-accent no-underline backdrop-blur-sm transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
+        >
+          Download CV ↓
+        </a>
+      </div>
+      <div class="relative order-1 mx-auto w-64 sm:w-80 md:order-2 md:w-full">
+        <div class="paint-wash -inset-[60%]" aria-hidden="true"></div>
+        <img
+          src="/Portrait.webp"
+          alt="Impressionist portrait of Ryan Pégoud"
+          width="1254"
+          height="1254"
+          fetchpriority="high"
+          class="portrait-fade relative aspect-square w-full"
+        />
+      </div>
     </header>
 
+    <div class="max-w-2xl">
     <section class="mt-12">
       <h2 class="font-mono text-xs tracking-wide text-ink-muted uppercase">
         About
@@ -134,5 +154,6 @@ import SiteHeader from "../components/SiteHeader.astro";
         </p>
       </div>
     </section>
+    </div>
   </main>
 </BaseLayout>

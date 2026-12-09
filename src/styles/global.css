@@ -14,26 +14,35 @@
 
 /*
   Design tokens — see SPEC.md §9.
-  "Precise, quiet, instrument-like." Cool paper, not cream. Blue-black ink,
-  not pure black. One accent, spent sparingly — a burnt-orange/rust rather
-  than the spec's original muted teal, per explicit direction overriding
-  that brief's "no vermilion accent" constraint. Newsreader serves both
-  display and body so the page speaks in one typographic voice; IBM Plex
-  Mono is reserved for data, units, kernel names, and table figures.
+  Redesign: "impressionist blue & cream". Warm cream paper instead of cool
+  white, deep ultramarine ink instead of blue-black, and a cornflower-blue
+  accent in place of the old rust orange, so the UI shares a palette with
+  the painted illustrations and portrait. The --paint-* tokens colour the
+  brush-stroke texture layers (.paint-canvas, .paint-wash) further down.
+  Newsreader serves both display and body so the page speaks in one
+  typographic voice; IBM Plex Mono is reserved for data, units, kernel
+  names, and table figures.
 
-  Light tokens live on bare :root. The dark palette is defined twice on
-  purpose: once under prefers-color-scheme for users who haven't chosen,
-  guarded so a manual light choice always wins, and again under
-  [data-theme="dark"] so the manual toggle wins in both directions.
+  Light tokens live on bare :root. The dark palette ("night painting") is
+  defined twice on purpose: once under prefers-color-scheme for users who
+  haven't chosen, guarded so a manual light choice always wins, and again
+  under [data-theme="dark"] so the manual toggle wins in both directions.
 */
 :root {
-  --bg: #ffffff;
-  --surface: #e3e6e0;
-  --ink: #161b22;
-  --ink-muted: #5b6660;
-  --rule: #c9cdc5;
-  --accent: #c2410c;
-  --accent-ink: #fdf4f0;
+  --bg: #f8f5ee;
+  --surface: #e9eef8;
+  --ink: #1c2b4f;
+  --ink-muted: #56658a;
+  --rule: #cdd7eb;
+  --accent: #3a5fb4;
+  --accent-ink: #f8f5ee;
+
+  --paint-deep: #6f93d6;
+  --paint-sky: #a9c2ec;
+  --paint-light: #dbe6f7;
+  --paint-canvas-opacity: 0.32;
+  --paint-wash-opacity: 0.85;
+  --portrait-fade-start: 55%;
 
   --font-display: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
   --font-body: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
@@ -50,13 +59,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #14171a;
-    --surface: #1c2023;
-    --ink: #e7e9e5;
-    --ink-muted: #93998f;
-    --rule: #34393c;
-    --accent: #fb923c;
-    --accent-ink: #2a1204;
+    --bg: #0f1628;
+    --surface: #172140;
+    --ink: #ece6d6;
+    --ink-muted: #9ba8c8;
+    --rule: #2a3760;
+    --accent: #95b5ef;
+    --accent-ink: #0f1628;
+
+    --paint-deep: #2f4c8f;
+    --paint-sky: #24396b;
+    --paint-light: #1a2850;
+    --paint-canvas-opacity: 0.45;
+    --paint-wash-opacity: 0.9;
+    /* The portrait is a light-blue painting; fade it out sooner so it
+       dissolves into the night palette instead of sitting as a bright oval. */
+    --portrait-fade-start: 30%;
   }
 
   /* KaTeX inherits color from surrounding text by default, which lands on
@@ -81,13 +99,22 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #14171a;
-  --surface: #1c2023;
-  --ink: #e7e9e5;
-  --ink-muted: #93998f;
-  --rule: #34393c;
-  --accent: #fb923c;
-  --accent-ink: #2a1204;
+  --bg: #0f1628;
+  --surface: #172140;
+  --ink: #ece6d6;
+  --ink-muted: #9ba8c8;
+  --rule: #2a3760;
+  --accent: #95b5ef;
+  --accent-ink: #0f1628;
+
+  --paint-deep: #2f4c8f;
+  --paint-sky: #24396b;
+  --paint-light: #1a2850;
+  --paint-canvas-opacity: 0.45;
+  --paint-wash-opacity: 0.9;
+  /* The portrait is a light-blue painting; fade it out sooner so it
+     dissolves into the night palette instead of sitting as a bright oval. */
+  --portrait-fade-start: 30%;
 }
 
 :root[data-theme='dark'] .astro-code,
@@ -141,6 +168,87 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  /* Own stacking context so the z-index:-1 paint layers sit above the
+     body's background colour but below all content. */
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  /* Paint washes bleed past the viewport edge; clip (not hidden) so this
+     doesn't create a scroll container and break the sticky header. */
+  overflow-x: clip;
+}
+
+/* ---------------------------------------------------------------------
+   Painted background (redesign). Two decorative layers, both coloured by
+   CSS variables and cut into brush strokes by /textures/brush.svg used as
+   an alpha mask, so they follow the theme without separate assets.
+
+   .paint-canvas — fixed, full-viewport, on every page via body::before:
+     faint strokes that thicken toward the left/right edges and stay quiet
+     behind the reading column.
+   .paint-wash — a dense, local patch of strokes (e.g. behind the home
+     portrait or a page heading). Positioned by its parent; fades out
+     radially so it melts into the cream paper.
+   ------------------------------------------------------------------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--paint-canvas-opacity);
+  background:
+    radial-gradient(ellipse 45% 60% at 100% 0%, var(--paint-deep), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 0% 100%, var(--paint-deep), transparent 70%),
+    var(--paint-sky);
+  -webkit-mask-image:
+    url('/textures/brush.svg'),
+    linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.35) 24%, rgb(0 0 0 / 0.12) 50%, rgb(0 0 0 / 0.35) 76%, #000 100%);
+  -webkit-mask-size: cover, 100% 100%;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    url('/textures/brush.svg'),
+    linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.35) 24%, rgb(0 0 0 / 0.12) 50%, rgb(0 0 0 / 0.35) 76%, #000 100%);
+  mask-size: cover, 100% 100%;
+  mask-composite: intersect;
+}
+
+.paint-wash {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--paint-wash-opacity);
+  background:
+    radial-gradient(ellipse 50% 50% at 50% 45%, var(--paint-deep) 30%, transparent 85%),
+    radial-gradient(ellipse 65% 65% at 50% 50%, var(--paint-sky) 40%, transparent 90%),
+    var(--paint-light);
+  -webkit-mask-image:
+    url('/textures/brush-dense.svg'),
+    radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, rgb(0 0 0 / 0.6) 70%, transparent 100%);
+  -webkit-mask-size: 130% auto, 100% 100%;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    url('/textures/brush-dense.svg'),
+    radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, rgb(0 0 0 / 0.6) 70%, transparent 100%);
+  mask-size: 130% auto, 100% 100%;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+
+/* Lighter variant for decorative washes behind page headings, where the
+   wash sits next to text rather than behind a picture. */
+.paint-wash-soft {
+  opacity: calc(var(--paint-wash-opacity) * 0.5);
+}
+
+/* Soft painted edge for the portrait: its own vignette plus a radial fade
+   so it dissolves into the wash behind it rather than sitting in a box. */
+.portrait-fade {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 var(--portrait-fade-start), transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 var(--portrait-fade-start), transparent 100%);
 }
 
 ::selection {

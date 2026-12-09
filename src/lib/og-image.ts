@@ -33,11 +33,11 @@ const fonts = [
 
 // Same tokens as global.css's light palette — OG images render once at
 // build time with no theme toggle, so they're fixed to light.
-const INK = '#161b22';
-const INK_MUTED = '#5b6660';
-const ACCENT = '#c2410c';
-const BG = '#ffffff';
-const RULE = '#c9cdc5';
+const INK = '#1c2b4f';
+const INK_MUTED = '#56658a';
+const ACCENT = '#3a5fb4';
+const BG = '#f8f5ee';
+const RULE = '#cdd7eb';
 
 interface OgImageOptions {
   eyebrow: string;

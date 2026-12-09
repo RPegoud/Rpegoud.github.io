@@ -3,6 +3,8 @@ title: "Why do AI Researchers Try to Automate Research?"
 claim: "Scientists have long built what is technically sweet and argued about it afterwards. With AGI, there may be no “after”."
 date: 2026-12-09
 theme: Automated Research
+hero: ./recursive-blue-lab.webp
+heroAlt: "An impressionist painting in shades of blue of a recursive laboratory scene."
 featured: true
 draft: false
 ---

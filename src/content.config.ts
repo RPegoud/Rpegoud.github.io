@@ -53,13 +53,17 @@ const externalWriting = defineCollection({
 // don't map onto the technical themes.
 const blogs = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blogs' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     // ONE sentence summarising the post's argument.
     claim: z.string(),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     theme: z.string().optional(),
+    // Featured image, shown as the thumbnail on the /blog listing. Path is
+    // relative to the post's markdown file (e.g. ./cover.webp).
+    hero: image().optional(),
+    heroAlt: z.string().optional(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),

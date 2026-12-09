@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import MemoryCalculator from '../components/widgets/MemoryCalculator';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import MemoryCalculator from '../../components/widgets/MemoryCalculator';
 
 const articles = await getCollection('articles', ({ data }) => !data.draft);
 const flagship = articles.find((a) => a.id === 'fused-linearce')!;
@@ -54,9 +54,9 @@ function provenance(data: { venue?: string; accolade?: string; date: Date }) {
 ---
 
 <BaseLayout
-  title="Blog — Ryan Pégoud"
+  title="Articles — Ryan Pégoud"
   description="Writing on inference efficiency, compression, and GPU kernels."
-  ogImage="/og-blog.png"
+  ogImage="/og-articles.png"
 >
   <SiteHeader />
   <main class="mx-auto max-w-5xl px-6 py-16">

@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+
+const posts = (await getCollection('blogs', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const dateLabel = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<BaseLayout
+  title="Blog — Ryan Pégoud"
+  description="Essays and opinions on AI research, science and their consequences."
+  ogImage="/og-blog.png"
+>
+  <SiteHeader />
+  <main class="mx-auto max-w-5xl px-6 py-16">
+    <section>
+      <p class="font-mono text-xs tracking-wide text-ink-muted uppercase">Blog</p>
+      <p class="mt-2 max-w-2xl font-body text-lg text-ink-muted">
+        Essays and opinions, find my technical work in <a
+          href="/articles"
+          class="text-accent underline decoration-accent/40 hover:decoration-accent">articles</a
+        >.
+      </p>
+    </section>
+
+    <section class="mt-10 space-y-10 border-t border-rule pt-10">
+      {
+        posts.map((entry) => (
+          <a href={`/blog/${entry.id}`} class="group block no-underline">
+            <h2 class="font-display text-2xl font-medium text-ink group-hover:text-accent sm:text-3xl">
+              {entry.data.title}
+            </h2>
+            <p class="mt-2 max-w-2xl font-body text-lg text-ink-muted">{entry.data.claim}</p>
+            <p class="mt-3 font-mono text-xs text-ink-muted uppercase">
+              {[entry.data.theme, dateLabel(entry.data.date)].filter(Boolean).join(' · ')}
+            </p>
+          </a>
+        ))
+      }
+    </section>
+  </main>
+</BaseLayout>

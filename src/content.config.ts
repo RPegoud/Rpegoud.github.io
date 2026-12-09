@@ -48,4 +48,21 @@ const externalWriting = defineCollection({
   }),
 });
 
-export const collections = { articles, externalWriting };
+// Opinion/essay posts, separate from the technical `articles`. `theme` is a
+// free-form label here rather than the articles enum, since blog topics
+// don't map onto the technical themes.
+const blogs = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blogs' }),
+  schema: z.object({
+    title: z.string(),
+    // ONE sentence summarising the post's argument.
+    claim: z.string(),
+    date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    theme: z.string().optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articles, externalWriting, blogs };

@@ -2,10 +2,7 @@
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === '/'
-    ? path === '/'
-    : path.startsWith(href) || (href === '/blog' && path.startsWith('/articles/'));
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <header class="sticky top-0 z-50 border-b border-rule bg-bg">
@@ -19,6 +16,12 @@ const isActive = (href: string) =>
         class={`font-mono text-xs no-underline hover:text-ink ${isActive('/') ? 'text-accent' : 'text-ink-muted'}`}
       >
         About
+      </a>
+      <a
+        href="/articles"
+        class={`font-mono text-xs no-underline hover:text-ink ${isActive('/articles') ? 'text-accent' : 'text-ink-muted'}`}
+      >
+        Articles
       </a>
       <a
         href="/blog"

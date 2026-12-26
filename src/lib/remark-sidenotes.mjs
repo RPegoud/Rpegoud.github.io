@@ -12,9 +12,18 @@ import { visit } from 'unist-util-visit';
  * Pair with the `sidenote` remark-rehype handler to turn that node into
  * actual markup, and with the CSS in global.css for the margin/inline
  * placement.
+ *
+ * Popover mode (`{ popover: (path) => boolean }`, decided per source file):
+ * the notes leave the margin entirely. Each reference becomes a `popnote`
+ * node (a numbered button that opens the note in a popover) and every note
+ * is also collected into an `endnotes` node appended to the document, so
+ * the full text is always readable at the bottom of the page. Repeated
+ * references to one footnote share a number there, with one back-link per
+ * reference.
  */
-export function remarkSidenotes() {
-  return (tree) => {
+export function remarkSidenotes({ popover } = {}) {
+  return (tree, file) => {
+    const popoverMode = Boolean(popover?.(file.path ?? file.history?.[0] ?? ''));
     const definitions = new Map();
 
     // Collect definitions and drop them from the tree — their content moves
@@ -26,6 +35,11 @@ export function remarkSidenotes() {
     });
     for (const { parent, index } of toRemove.reverse()) {
       parent.children.splice(index, 1);
+    }
+
+    if (popoverMode) {
+      popnotes(tree, definitions);
+      return;
     }
 
     let counter = 0;
@@ -46,4 +60,47 @@ export function remarkSidenotes() {
       };
     });
   };
+}
+
+// A footnote whose whole content is a single link is a citation; anything
+// else is an aside.
+function isCitation(children) {
+  const meaningful = children.filter((c) => !(c.type === 'text' && !c.value.trim()));
+  return meaningful.length === 1 && meaningful[0].type === 'link';
+}
+
+function popnotes(tree, definitions) {
+  // Asides and citations are numbered separately and look different in the
+  // text (superscript 1 vs bracketed [1]), each with its own list at the end
+  // ("Notes" and "References"), so the two sequences never collide.
+  // kind -> identifier -> { number, children, refs }, in order of first use.
+  const lists = { note: new Map(), cite: new Map() };
+  visit(tree, 'footnoteReference', (node, index, parent) => {
+    let children = definitions.get(node.identifier);
+    if (!children) return;
+    if (children.length === 1 && children[0].type === 'paragraph') {
+      children = children[0].children;
+    }
+    const kind = isCitation(children) ? 'cite' : 'note';
+    const list = lists[kind];
+    let entry = list.get(node.identifier);
+    if (!entry) {
+      entry = { number: list.size + 1, children, refs: 0 };
+      list.set(node.identifier, entry);
+    }
+    entry.refs += 1;
+    parent.children[index] = {
+      type: 'popnote',
+      data: { kind, number: entry.number, ref: entry.refs },
+      children,
+    };
+  });
+  for (const kind of ['note', 'cite']) {
+    if (lists[kind].size === 0) continue;
+    tree.children.push({
+      type: 'endnotes',
+      data: { kind, notes: [...lists[kind].values()] },
+      children: [],
+    });
+  }
 }

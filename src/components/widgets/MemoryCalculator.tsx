@@ -94,7 +94,9 @@ export default function MemoryCalculator({ variant = 'full' }: Props) {
   useEffect(() => {
     if (!chartRef.current) return;
 
-    const rootStyles = getComputedStyle(document.documentElement);
+    // Read tokens from the widget itself so .widget-shell can override
+    // the page palette (see global.css).
+    const rootStyles = getComputedStyle(chartRef.current);
     const inkMuted = rootStyles.getPropertyValue('--ink-muted').trim() || '#56658a';
     const accent = rootStyles.getPropertyValue('--accent').trim() || '#3a5fb4';
     const rule = rootStyles.getPropertyValue('--rule').trim() || '#cdd7eb';

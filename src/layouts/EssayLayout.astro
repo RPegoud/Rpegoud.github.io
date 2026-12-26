@@ -39,4 +39,43 @@ const isoDate = (d: Date) => d.toISOString().slice(0, 10);
       </div>
     </article>
   </main>
+  <script is:inline>
+    // Popover notes (remark-sidenotes popover mode). Click, tap, keyboard
+    // and Esc already work through the Popover API with no script; this
+    // only adds hover-to-open on mouse devices, and sends readers to the
+    // Notes or References list in browsers without popover support.
+    (function () {
+      const notes = document.querySelectorAll('.popnote');
+      if (!notes.length) return;
+      if (!('popover' in HTMLElement.prototype)) {
+        notes.forEach((n) => {
+          const ref = n.querySelector('.popnote-ref');
+          ref.addEventListener('click', () => {
+            location.hash = ref.dataset.target;
+          });
+        });
+        return;
+      }
+      if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      notes.forEach((n) => {
+        const panel = n.querySelector('[popover]');
+        let showTimer;
+        let hideTimer;
+        // The panel is a DOM child of .popnote, so moving from the number
+        // onto the open panel doesn't count as leaving.
+        n.addEventListener('mouseenter', () => {
+          clearTimeout(hideTimer);
+          showTimer = setTimeout(() => {
+            if (!panel.matches(':popover-open')) panel.showPopover();
+          }, 120);
+        });
+        n.addEventListener('mouseleave', () => {
+          clearTimeout(showTimer);
+          hideTimer = setTimeout(() => {
+            if (panel.matches(':popover-open')) panel.hidePopover();
+          }, 300);
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

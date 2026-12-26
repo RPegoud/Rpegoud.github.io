@@ -13,7 +13,7 @@ import SiteHeader from "../components/SiteHeader.astro";
       <div class="wrap intro-content">
         <header>
           <h1>Ryan Pégoud</h1>
-          <p>Research Engineer — RL, Knowledge Distillation, GPU kernels</p>
+          <p>Research Engineer — RL, Auto-research, GPU kernels</p>
           <p class="contact">
             Montpellier, France{' · '}<a href="mailto:ryan.pegoud@outlook.com">ryan.pegoud@outlook.com</a
             >{' · '}<a href="https://github.com/RPegoud">GitHub</a
@@ -48,15 +48,14 @@ import SiteHeader from "../components/SiteHeader.astro";
             </p>
           </div>
         </section>
+        <!--
+          The portrait is a CSS background so each theme gets its own
+          painting (see .portrait in global.css). That follows the manual
+          theme toggle, which a <picture> media query can't, and only the
+          visible image is downloaded. Hidden on the one-column layout.
+        -->
+        <div class="portrait" role="img" aria-label="Portrait of Ryan Pégoud"></div>
       </div>
-      <img
-        class="portrait"
-        src="/portrait-blue.webp"
-        alt="Blue and cream impressionist portrait of Ryan Pégoud"
-        width="806"
-        height="945"
-        fetchpriority="high"
-      />
     </div>
 
     <div class="wrap research">

@@ -94,10 +94,12 @@ export default function MemoryCalculator({ variant = 'full' }: Props) {
   useEffect(() => {
     if (!chartRef.current) return;
 
-    const rootStyles = getComputedStyle(document.documentElement);
-    const inkMuted = rootStyles.getPropertyValue('--ink-muted').trim() || '#5b6660';
-    const accent = rootStyles.getPropertyValue('--accent').trim() || '#c2410c';
-    const rule = rootStyles.getPropertyValue('--rule').trim() || '#c9cdc5';
+    // Read tokens from the widget itself so .widget-shell can override
+    // the page palette (see global.css).
+    const rootStyles = getComputedStyle(chartRef.current);
+    const inkMuted = rootStyles.getPropertyValue('--ink-muted').trim() || '#56658a';
+    const accent = rootStyles.getPropertyValue('--accent').trim() || '#3a5fb4';
+    const rule = rootStyles.getPropertyValue('--rule').trim() || '#cdd7eb';
     const font = '11px "IBM Plex Mono"';
 
     const opts: uPlot.Options = {

@@ -8,8 +8,9 @@ const posts = (await getCollection('blogs', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const dateLabel = (date: Date) =>
-  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const longDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 ---
 
 <BaseLayout
@@ -56,8 +57,8 @@ const dateLabel = (date: Date) =>
               </p>
             </div>
           </a>
-        ))
-      }
-    </section>
+        </article>
+      ))
+    }
   </main>
 </BaseLayout>

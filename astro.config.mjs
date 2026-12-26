@@ -23,7 +23,14 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath, remarkFigures, remarkSidenotes],
+      remarkPlugins: [
+        remarkMath,
+        remarkFigures,
+        // Blog posts show notes as popovers plus a Notes list at the end;
+        // articles keep margin sidenotes. Drop the option to put blog
+        // posts back on margin sidenotes.
+        [remarkSidenotes, { popover: (path) => /[\\/]content[\\/]blogs[\\/]/.test(path) }],
+      ],
       rehypePlugins: [
         [
           rehypeKatex,

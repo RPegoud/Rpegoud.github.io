@@ -23,7 +23,7 @@ Optimising this layer is how libraries like **Unsloth** and **Liger-Kernel** ach
 
 _This post is part of my Triton series. We'll be using concepts like [tiling](/articles/matmul) and [online softmax](/articles/softmax) that we've covered previously. If those sound unfamiliar, I recommend catching up there first, starting with [vector addition](/articles/vector-addition)!_
 
-# The Logit Bottleneck
+## The Logit Bottleneck
 
 To get us started, let's put some more numbers on the logit bottleneck. We consider an input matrix `X` with shape `[NxD]`, a weight matrix `W` with shape `[DxV]` and a logit matrix `Y=X@W` with shape `[NxV]`. In the context of an LLM, `N` would be the sequence length multiplied by the batch size, `D` the size of the hidden state and `V` the vocabulary size.
 For a Llama3 8B model, we would have a context window of 8192 tokens, a hidden state with 4096 dimensions and a vocabulary size of 128,256 tokens. Using a modest batch size of 8, we get `N = 8192x8 = 65,536`.
@@ -43,7 +43,7 @@ Generally, this problem is dealt with by using:
 While these solutions seem attractive, they all have significant drawbacks: gradient accumulation and activation checkpointing slow down training, mixed precision can be unstable and micro-batching requires (slow) PyTorch level iteration and even though `n` is chosen to be smaller than `N`, the vocabulary size remains huge in comparison.
 More importantly, these solutions do not address the problem we have dealt with repeatedly throughout this series: **data movement**. Indeed, we are still wasting time by writing billions of logits to VRAM only to read them back milliseconds later.
 
-## The Kernel Solution
+### The Kernel Solution
 
 As we'll see in a minute, the forward and backward pass of the cross-entropy loss involve dot products, matrix multiplication and a softmax. As we learned in this series, these are all operations that can be tiled efficiently. In other words, we can perform them iteratively while only holding a small piece of the inputs in memory at any time.
 Furthermore, cross-entropy is generally preceded by a matrix multiplication: the linear projection from the hidden state into the vocabulary space. This is a great opportunity for **operator fusion**: fusing multiple operation within a single kernel, resulting in large speedups and potential memory gains.
@@ -54,9 +54,9 @@ _Illustration of the Llama3 architecture, the operations handled by the kernel a
 
 As mentioned in the last article, Triton kernels do not natively register in PyTorch's `autograd`. Therefore we need to derive the gradient ourselves, a wonderful occasion to brush up on some calculus ;)
 
-# The math behind Fused Linear Cross-Entropy
+## The math behind Fused Linear Cross-Entropy
 
-## Definition and Forward Pass
+### Definition and Forward Pass
 
 In this section, we derive the mathematical expression for our Fused Linear Cross-Entropy layer to see how it naturally lends itself to tiling.
 
@@ -97,9 +97,7 @@ _An example of tiled matrix multiplication for a single GPU program processing a
 
 Now that we have a better understanding of the forward pass, let's take a look at the derivation of the backward pass.
 
-## Backward Pass
-
-### Notation
+### Backward Pass
 
 To derive our gradients efficiently, we'll use **Einstein notation** and the **Kronecker delta**.
 In Einstein notation, repeated indices are implicitly summed over. For example, a standard matrix multiplication $Y = XW$ simplifies from a verbose summation to a clean index pairing:

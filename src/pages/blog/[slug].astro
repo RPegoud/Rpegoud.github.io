@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import EssayLayout from '../../layouts/EssayLayout.astro';
+import { readingTime } from '../../lib/reading-time';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blogs', ({ data }) => !data.draft);
+  return posts.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const bodyText = entry.body ?? '';
+---
+
+<EssayLayout
+  title={entry.data.title}
+  claim={entry.data.claim}
+  date={entry.data.date}
+  updated={entry.data.updated}
+  readingTimeLabel={readingTime(bodyText)}
+  ogImage={`/og/blog/${entry.id}.png`}
+>
+  <Content />
+</EssayLayout>

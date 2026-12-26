@@ -6,20 +6,20 @@
    build output automatically. */
 @import 'katex/dist/katex.min.css';
 
-@import '@fontsource-variable/newsreader/wght.css';
-@import '@fontsource-variable/newsreader/wght-italic.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource/ibm-plex-mono/600.css';
 
 /*
   Design tokens — see SPEC.md §9.
-  "Precise, quiet, instrument-like." Cool paper, not cream. Blue-black ink,
-  not pure black. One accent, spent sparingly — a burnt-orange/rust rather
-  than the spec's original muted teal, per explicit direction overriding
-  that brief's "no vermilion accent" constraint. Newsreader serves both
-  display and body so the page speaks in one typographic voice; IBM Plex
-  Mono is reserved for data, units, kernel names, and table figures.
+  v2 redesign: "paper & ink". Off-white paper, deep navy ink and a single
+  muted blue accent, with Georgia carrying both display and body text and
+  the system sans reserved for small UI chrome (nav, labels, dates, notes).
+  IBM Plex Mono stays for data, units, kernel names, and table figures.
+
+  --card / --card-hover / --rule-strong / --highlight are the light-blue
+  panel, button and target-highlight colours the v2 design hard-codes;
+  they are tokens here so the dark theme can repaint them.
 
   Light tokens live on bare :root. The dark palette is defined twice on
   purpose: once under prefers-color-scheme for users who haven't chosen,
@@ -27,17 +27,26 @@
   [data-theme="dark"] so the manual toggle wins in both directions.
 */
 :root {
-  --bg: #ffffff;
-  --surface: #e3e6e0;
-  --ink: #161b22;
-  --ink-muted: #5b6660;
-  --rule: #c9cdc5;
-  --accent: #c2410c;
-  --accent-ink: #fdf4f0;
+  --bg: #f7f6f1;
+  --surface: #eef2f5;
+  --card: #edf2f7;
+  --card-hover: #dce8f3;
+  --ink: #172f49;
+  --ink-muted: #465b70;
+  --rule: #cbd6e0;
+  --rule-strong: #6b89a5;
+  --accent: #244e78;
+  --accent-ink: #ffffff;
+  --highlight: #e6eef7;
 
-  --font-display: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
-  --font-body: 'Newsreader Variable', 'Newsreader', ui-serif, Georgia, serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* The pre-v2 16px rem, expressed against the v2 18px root. Long-form
+     bodies (articles and blog posts) size their text with it. */
+  --legacy-rem: calc(1rem * 16 / 18);
 
   /* Article grid (SPEC §5): a symmetric TOC / measure / sidenote layout so
      the ~68ch measure column stays visually centered even though the TOC
@@ -50,13 +59,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #14171a;
-    --surface: #1c2023;
-    --ink: #e7e9e5;
-    --ink-muted: #93998f;
-    --rule: #34393c;
-    --accent: #fb923c;
-    --accent-ink: #2a1204;
+    --bg: #0f1826;
+    --surface: #152236;
+    --card: #15233a;
+    --card-hover: #1c2f4b;
+    --ink: #e9e4d6;
+    --ink-muted: #a2b0c2;
+    --rule: #2a3a52;
+    --rule-strong: #5b7a99;
+    --accent: #9ec2e8;
+    --accent-ink: #0f1826;
+    --highlight: #1d304d;
   }
 
   /* KaTeX inherits color from surrounding text by default, which lands on
@@ -81,13 +94,17 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #14171a;
-  --surface: #1c2023;
-  --ink: #e7e9e5;
-  --ink-muted: #93998f;
-  --rule: #34393c;
-  --accent: #fb923c;
-  --accent-ink: #2a1204;
+  --bg: #0f1826;
+  --surface: #152236;
+  --card: #15233a;
+  --card-hover: #1c2f4b;
+  --ink: #e9e4d6;
+  --ink-muted: #a2b0c2;
+  --rule: #2a3a52;
+  --rule-strong: #5b7a99;
+  --accent: #9ec2e8;
+  --accent-ink: #0f1826;
+  --highlight: #1d304d;
 }
 
 :root[data-theme='dark'] .astro-code,
@@ -133,14 +150,22 @@
   --font-mono: var(--font-mono);
 }
 
+/* v2 sets the root font to 1.125rem, so every rem on the site (Tailwind
+   spacing and type scale included) is 18px rather than 16px. */
 html {
   color-scheme: light dark;
+  scroll-padding-top: 5rem;
+  font: 1.125rem / 1.65 var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
 }
 
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  min-height: 100vh;
 }
 
 ::selection {
@@ -155,6 +180,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -346,5 +372,842 @@ body {
     padding-top: 0.4em;
     border-left: none;
     border-top: 2px solid var(--rule);
+  }
+}
+
+/* =====================================================================
+   v2 "paper & ink" layer.
+
+   Deliberately unlayered, exactly like the v2 stylesheets it ports: plain
+   CSS outside @layer beats every Tailwind layer, so these element rules
+   (h1/h2/p/a…) set the house style and the Tailwind utilities on the
+   pages only fill in what is not covered here.
+
+   The bare element rules (a, h1–h3, p) skip anything inside an article's
+   .prose body, which keeps its pre-v2 typography: being unlayered they
+   would otherwise beat the prose-* and widget utilities in there. The
+   :where() keeps their specificity at a plain element selector.
+   ===================================================================== */
+
+a:where(:not(.prose *)) {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+a:where(:not(.prose *)):hover {
+  color: var(--ink);
+}
+
+/* Running-text links keep their underline (Tailwind's preflight strips it
+   everywhere else, which suits the card/listing links). */
+.contact a,
+.intro section a,
+.publication-grid a,
+.footer a,
+.essay a {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+h1:where(:not(.prose *)) {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(3rem, 6.4vw, 6rem);
+  line-height: 1.03;
+  letter-spacing: -0.065em;
+}
+
+/* Small-caps style section label — the v2 default for every <h2>, which
+   the listing, article and essay rules below re-style as real headings. */
+h2:where(:not(.prose *)) {
+  margin: 0 0 0.85rem;
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+h3:where(:not(.prose *)) {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+p:where(:not(.prose *)) {
+  margin: 0 0 0.85rem;
+}
+
+p:where(:not(.prose *)):last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------------------------------------------------------------
+   Shell: skip link, sticky masthead, footer
+   ------------------------------------------------------------------- */
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -8rem;
+}
+
+.skip:focus {
+  top: 0.25rem;
+  z-index: 21;
+  background: var(--bg);
+}
+
+/* 64rem matches the Articles/Projects listings, so the masthead, home
+   page and footer share one centred column with them on wide screens. */
+.wrap {
+  width: min(100% - 6rem, 64rem);
+  margin-inline: auto;
+}
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar {
+  min-height: 4.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  flex-wrap: wrap;
+  padding-block: 0.8rem;
+}
+
+.bar a {
+  text-decoration: none;
+}
+
+.bar a:hover {
+  text-decoration: underline;
+}
+
+.wordmark {
+  font-weight: bold;
+  color: var(--ink);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.6rem;
+}
+
+.site-nav [aria-current='page'] {
+  text-decoration: underline;
+}
+
+.site-nav,
+.ui-text,
+.contact,
+.availability,
+.button,
+.footer {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--rule-strong);
+  background: var(--card);
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.button {
+  display: inline-block;
+  text-decoration: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: 0.2rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--card);
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--card-hover);
+}
+
+/* ---------------------------------------------------------------------
+   Home: intro with masked portrait, two-column publication grid
+   ------------------------------------------------------------------- */
+.intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Two columns, text and portrait, in the proportions of their maximum
+   widths (35rem : 22.5rem), so they shrink together on mid-size screens
+   and the gap between them stays modest. */
+.intro-content {
+  display: grid;
+  grid-template-columns: minmax(0, 35fr) minmax(0, 22.5fr);
+  column-gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: start;
+  padding-block: clamp(2.5rem, 6vw, 5.2rem) 2.8rem;
+}
+
+.intro-content > :not(.portrait) {
+  grid-column: 1;
+  max-width: 35rem;
+}
+
+.portrait {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+  width: 100%;
+  max-width: 22.5rem;
+  aspect-ratio: 1;
+  /* Sits a little above the name, as in the v2 design. */
+  margin-top: calc(-1 * clamp(0.5rem, 2vw, 1.5rem));
+  /* No mask: each portrait already fades out in a soft oval of its own. */
+  background: url('/profile-portrait.webp') center / cover no-repeat;
+}
+
+:root[data-theme='dark'] .portrait {
+  background-image: url('/profile-portrait-dark.webp');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .portrait {
+    background-image: url('/profile-portrait-dark.webp');
+  }
+}
+
+.intro header>p:first-of-type {
+  font-size: clamp(1.13rem, 2vw, 1.55rem);
+  line-height: 1.35;
+  margin: 0.85rem 0;
+  max-width: 24rem;
+}
+
+.contact,
+.availability {
+  color: var(--ink-muted);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+#about {
+  margin-top: 2.1rem;
+}
+
+.research {
+  border-top: 1px solid var(--rule);
+  padding-block: 2.2rem 3rem;
+}
+
+.publication-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2.8rem;
+}
+
+.publication-grid article {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.9rem;
+}
+
+.publication-grid p {
+  font-size: 1rem;
+}
+
+.publication-grid span {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 780px) {
+  .wrap {
+    width: calc(100% - 2.4rem);
+  }
+
+  .intro-content {
+    display: block;
+  }
+
+  .portrait {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  html {
+    scroll-padding-top: 7rem;
+  }
+
+  .publication-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .site-nav {
+    gap: 0.2rem 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Reading pages: articles / projects listings and article pages
+   ------------------------------------------------------------------- */
+.reading {
+  padding-block: clamp(2.4rem, 5vw, 4.5rem);
+}
+
+.listing-page {
+  max-width: min(calc(100% - 2.4rem), 64rem);
+  padding-inline: 0;
+}
+
+.listing-title {
+  margin-bottom: 1.8rem;
+}
+
+.listing-title h1,
+.article-page .content-col>header h1 {
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+
+.listing-feature {
+  border: 1px solid var(--rule);
+  background: var(--card);
+  padding: clamp(1.15rem, 3.5vw, 2.4rem);
+}
+
+.listing-page h2,
+.listing-page h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.listing-feature h2 {
+  font-size: clamp(1.65rem, 3.5vw, 2.6rem);
+}
+
+.listing-page section+section h2 {
+  font-size: 1.25rem;
+}
+
+.listing-page section a:hover h2,
+.listing-page section a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.listing-page video {
+  width: 100%;
+}
+
+.article-page .content-col>header h1 {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+
+/* Article bodies keep their pre-v2 type scale. The v2 root font is 18px,
+   but the prose, the KaTeX inside it and the widgets were all sized
+   against a 16px rem, so inside the article body the Tailwind type and
+   spacing tokens are recomputed on a 16px base (--legacy-rem). The px
+   results match the pre-v2 site exactly: 18.4px body, 24px h2, 20px h3. */
+.article-page article.prose {
+  --spacing: calc(var(--legacy-rem) * 0.25);
+  --text-xs: calc(var(--legacy-rem) * 0.75);
+  --text-sm: calc(var(--legacy-rem) * 0.875);
+  --text-base: var(--legacy-rem);
+  --text-lg: calc(var(--legacy-rem) * 1.125);
+  --text-xl: calc(var(--legacy-rem) * 1.25);
+  --text-2xl: calc(var(--legacy-rem) * 1.5);
+  --text-3xl: calc(var(--legacy-rem) * 1.875);
+  --text-4xl: calc(var(--legacy-rem) * 2.25);
+  --text-5xl: calc(var(--legacy-rem) * 3);
+  --text-6xl: calc(var(--legacy-rem) * 3.75);
+  font-size: var(--legacy-rem);
+}
+
+/* The memory calculator keeps its pre-v2 accent: its chart draws the
+   baseline in --ink-muted and the fused kernel in --accent, and the v2
+   navy pair is too close to tell the two lines apart. */
+.widget-shell {
+  --accent: #3a5fb4;
+  --ink-muted: #56658a;
+}
+
+:root[data-theme='dark'] .widget-shell {
+  --accent: #95b5ef;
+  --ink-muted: #9ba8c8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .widget-shell {
+    --accent: #95b5ef;
+    --ink-muted: #9ba8c8;
+  }
+}
+
+.article-page .figure figcaption {
+  font-size: calc(var(--legacy-rem) * 0.78);
+}
+
+.article-page .sidenote-content {
+  font-size: calc(var(--legacy-rem) * 0.8);
+}
+
+.back-link {
+  display: inline-block;
+  font: 0.8rem var(--font-ui);
+  margin-bottom: 1.25rem;
+}
+
+/* ---------------------------------------------------------------------
+   Blog: listing cards and the essay layout (narrow text column with
+   notes in a right-hand gutter)
+   ------------------------------------------------------------------- */
+.blog-index,
+.essay-layout {
+  width: min(100% - 3rem, 66rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.blog-index h1,
+.essay h1 {
+  font-size: clamp(2.65rem, 6vw, 4.75rem);
+  letter-spacing: -0.05em;
+  line-height: 1.06;
+}
+
+.blog-entry {
+  margin-top: 2rem;
+}
+
+.blog-entry a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.blog-entry img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.blog-entry a>div {
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.blog-entry h2,
+.essay h2 {
+  color: var(--ink);
+  font: normal clamp(1.55rem, 3vw, 2.45rem) / 1.14 var(--font-display);
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.blog-entry h2 {
+  margin: 0.55rem 0 0.85rem;
+}
+
+.blog-entry a:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.blog-entry time,
+.essay-meta,
+.essay-back {
+  color: var(--ink-muted);
+  font: 0.82rem var(--font-ui);
+}
+
+.essay {
+  --essay-text: 38rem;
+  --note-gap: 2.1rem;
+  --note-width: 13.5rem;
+  max-width: calc(var(--essay-text) + var(--note-gap) + var(--note-width));
+  margin-inline: auto;
+}
+
+.essay>*,
+.essay-body>* {
+  max-width: var(--essay-text);
+}
+
+.essay-header {
+  margin-bottom: 1.65rem;
+}
+
+.essay-header h1 {
+  margin-top: 0.9rem;
+}
+
+.essay-deck {
+  margin: 0.9rem 0 0.65rem;
+  font-size: 1.25rem;
+  color: var(--ink-muted);
+}
+
+.essay h2 {
+  margin: 2.2rem 0 0.9rem;
+  scroll-margin-top: 5rem;
+}
+
+.essay h3 {
+  margin: 1.8rem 0 0.6rem;
+  font-size: 1.3rem;
+}
+
+.essay p {
+  margin-bottom: 1rem;
+}
+
+/* Same body and heading sizes as the article pages (18.4px / 24px / 20px). */
+.essay-body {
+  font-size: calc(var(--legacy-rem) * 1.15);
+  line-height: 1.7;
+}
+
+.essay-body h2 {
+  font-size: calc(var(--legacy-rem) * 1.5);
+  line-height: 1.33;
+}
+
+.essay-body h3 {
+  font-size: calc(var(--legacy-rem) * 1.25);
+}
+
+.essay blockquote {
+  border-inline-start: 2px solid var(--rule-strong);
+  margin: 1.25rem 0;
+  padding-inline-start: 1.1rem;
+}
+
+.essay figure,
+.essay .figure {
+  margin: 1.65rem 0;
+}
+
+.essay .figure-wide,
+.essay .figure-full {
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  clear: both;
+}
+
+.essay img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.essay figcaption,
+.essay .figure figcaption {
+  margin-top: 0.4rem;
+  font: 0.9rem / 1.5 var(--font-body);
+  color: var(--ink-muted);
+}
+
+.essay ol,
+.essay ul {
+  padding-inline-start: 1.5rem;
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+
+.essay ol {
+  list-style: decimal;
+}
+
+.essay ul {
+  list-style: disc;
+}
+
+.essay li+li {
+  margin-top: 0.3rem;
+}
+
+.essay hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin-block: 2rem;
+}
+
+.essay code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+/* Sidenotes in the essay: same markup as articles (remark-sidenotes),
+   restyled as v2's sans-serif margin notes with a hanging number. On wide
+   screens they float into the gutter beside the text column; below 900px
+   they drop in under the line, marked by a thin left rule. */
+.essay-back {
+  text-decoration: underline;
+}
+
+.essay .sidenote-marker {
+  font: 600 0.7rem var(--font-ui);
+  color: var(--accent);
+  margin-inline-start: 0.1em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.essay .sidenote-content {
+  display: block;
+  position: relative;
+  float: none;
+  width: auto;
+  margin: 0.35rem 0 1rem;
+  padding: 0 0 0 calc(0.85rem + 1.45rem);
+  border: 0;
+  border-inline-start: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font: 0.81rem / 1.45 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.essay .sidenote-number {
+  position: absolute;
+  left: 0.85rem;
+  margin: 0;
+  font: 650 0.81rem / 1.45 var(--font-ui);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 901px) {
+
+  /* "wide" figures run past the text column across the note gutter. */
+  .essay .figure-wide,
+  .essay .figure-full {
+    width: calc(var(--essay-text) + var(--note-gap) + var(--note-width));
+  }
+
+  .essay .sidenote-content {
+    float: right;
+    clear: right;
+    width: var(--note-width);
+    margin: 0.1em calc(-1 * (var(--note-width) + var(--note-gap))) 0.65rem 0;
+    padding-left: 1.45rem;
+    border-inline-start: 0;
+  }
+
+  .essay .sidenote-number {
+    left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .essay {
+    max-width: var(--essay-text);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Popover notes + endnotes (blog posts; see remark-sidenotes.mjs).
+   With no notes in the margin, the essay is a single centred column and
+   "wide" figures spread evenly into both sides instead of the gutter.
+   ------------------------------------------------------------------- */
+.essay:has(.endnotes) {
+  max-width: var(--essay-text);
+}
+
+@media (min-width: 901px) {
+  .essay:has(.endnotes) :is(.figure-wide, .figure-full) {
+    --wide: min(calc(var(--essay-text) + var(--note-gap) + var(--note-width)), calc(100vw - 3rem));
+    width: var(--wide);
+    margin-left: calc((100% - var(--wide)) / 2);
+    clear: none;
+  }
+}
+
+.popnote-ref {
+  margin: 0 0 0 0.05em;
+  padding: 0 0.08em;
+  border: 0;
+  border-radius: 0.2em;
+  background: none;
+  color: var(--accent);
+  font: 650 0.7rem var(--font-ui);
+  line-height: 0;
+  vertical-align: super;
+  cursor: pointer;
+}
+
+/* Citations sit on the baseline as bracketed numbers, so they can't be
+   mistaken for the superscript asides. */
+.popnote-cite .popnote-ref {
+  margin: 0 0 0 0.1em;
+  padding: 0 0.05em;
+  font-size: 0.78em;
+  font-weight: 550;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+.popnote-ref:hover,
+.popnote-ref[aria-expanded='true'] {
+  background: var(--card-hover);
+}
+
+/* Base placement: a sheet along the bottom of the viewport. Used on
+   narrow screens and where CSS anchor positioning isn't supported. */
+.popnote-panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: auto;
+  max-width: none;
+  max-height: 50vh;
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  overflow: auto;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font: 0.85rem / 1.5 var(--font-ui);
+  box-shadow: 0 -0.5rem 1.5rem rgb(0 0 0 / 0.12);
+}
+
+.popnote-number {
+  margin-right: 0.35em;
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.popnote-panel a {
+  text-decoration: underline;
+}
+
+/* Wide screens: a small card hanging off the note number, flipped to
+   whichever side has room. */
+@supports (position-area: bottom) {
+  @media (min-width: 621px) {
+    .popnote-panel {
+      inset: auto;
+      position-area: bottom span-right;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      width: max-content;
+      max-width: min(22rem, 100vw - 2rem);
+      max-height: none;
+      margin: 0.35rem 0;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 0.2rem;
+      font-size: 0.81rem;
+      line-height: 1.45;
+      box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.12);
+    }
+  }
+}
+
+.endnotes {
+  margin-top: 3rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-muted);
+  font: 0.85rem / 1.55 var(--font-ui);
+}
+
+.essay .endnotes h2 {
+  margin-top: 1.5rem;
+}
+
+.essay .endnotes ol {
+  padding-inline-start: 1.6rem;
+}
+
+.essay .endnotes li {
+  scroll-margin-top: 5rem;
+}
+
+.essay .endnotes li::marker {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.essay .endnotes-cite ol {
+  padding-inline-start: 2.2rem;
+}
+
+.essay .endnotes-cite li::marker {
+  content: '[' counter(list-item) ']  ';
+}
+
+.essay .endnotes p {
+  display: inline;
+  margin: 0;
+}
+
+.endnotes li:target {
+  background: var(--highlight);
+}
+
+.essay .endnote-back {
+  margin-left: 0.2em;
+  text-decoration: none;
+}
+
+.popnote-ref:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .blog-entry a {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-index,
+  .essay-layout {
+    width: calc(100% - 2.4rem);
   }
 }
